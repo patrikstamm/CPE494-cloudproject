@@ -1,0 +1,39 @@
+services:
+  # ---------- TechVault (our custom vulnerable shop) ----------
+  zap-db-container:
+    build: ./database
+    container_name: zap-db-container
+    environment:
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: securitylab
+    healthcheck:
+      # TCP check, so it only passes once init.sql has finished and the real server is up
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d securitylab"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    container_name: zap-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      zap-db-container:
+        condition: service_healthy
+    restart: on-failure
+
+  frontend:
+    build: ./frontend
+    container_name: zap-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  # ---------- OWASP Juice Shop (reference target) ----------
+  juice-shop:
+    image: bkimminich/juice-shop
+    container_name: juice-shop
+    ports:
+      - "3000:3000"
