@@ -1,0 +1,14 @@
+# Node.js dependencies (installed inside Docker, never commit these)
+node_modules/
+
+# Generated at startup by server.js from openapi.js
+backend/openapi.json
+
+# Environment / secrets
+.env
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+
